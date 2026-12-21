@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
@@ -56,3 +57,10 @@ class CategoryTests(TestCase):
 
         self.assertContains(response, 'Food')
         self.assertNotContains(response, 'Secret')
+
+    def test_database_rejects_case_only_duplicate_category_names(self):
+        Category.objects.create(user=self.user, name='Food')
+
+        with transaction.atomic():
+            with self.assertRaises(IntegrityError):
+                Category.objects.create(user=self.user, name='food')

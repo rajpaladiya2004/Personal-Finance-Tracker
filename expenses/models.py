@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 from django.contrib.auth.models import User
 
 
@@ -13,6 +14,11 @@ class Category(models.Model):
         verbose_name_plural = 'Categories'
         constraints = [
             models.UniqueConstraint(fields=['user', 'name'], name='unique_category_name_per_user'),
+            models.UniqueConstraint(
+                Lower('name'),
+                'user',
+                name='unique_category_name_per_user_lower',
+            ),
         ]
 
 
@@ -44,6 +50,12 @@ class Transaction(models.Model):
 
     class Meta:
         ordering = ['-date']
+        constraints = [
+            models.CheckConstraint(
+                check=models.Q(amount__gt=0),
+                name='transaction_amount_gt_zero',
+            ),
+        ]
 
 
 class ContactMessage(models.Model):

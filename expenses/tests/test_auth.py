@@ -50,6 +50,46 @@ class LoginTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('_auth_user_id', self.client.session)
 
+    def test_exact_username_wins_over_another_users_email(self):
+        username_user = User.objects.create_user(
+            username='student@example.com',
+            email='username-owner@example.com',
+            password='username-pass',
+        )
+        User.objects.create_user(
+            username='email-owner',
+            email='student@example.com',
+            password='email-pass',
+        )
+
+        response = self.client.post(
+            reverse('expenses:login'),
+            {'username': 'student@example.com', 'password': 'username-pass'},
+        )
+
+        self.assertRedirects(response, reverse('expenses:dashboard'))
+        self.assertEqual(int(self.client.session['_auth_user_id']), username_user.id)
+
+    def test_duplicate_email_lookup_is_rejected_when_ambiguous(self):
+        User.objects.create_user(
+            username='email-one',
+            email='shared@example.com',
+            password='pass-one',
+        )
+        User.objects.create_user(
+            username='email-two',
+            email='SHARED@example.com',
+            password='pass-two',
+        )
+
+        response = self.client.post(
+            reverse('expenses:login'),
+            {'username': 'shared@example.com', 'password': 'pass-one'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
     def test_logout_redirects_to_login_page(self):
         self.client.login(username='student', password='testpass123')
 

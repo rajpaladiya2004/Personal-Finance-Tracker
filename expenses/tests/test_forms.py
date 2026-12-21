@@ -45,6 +45,25 @@ class RegisterFormTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('email', form.errors)
 
+    def test_duplicate_email_is_rejected_ignoring_case(self):
+        User.objects.create_user(
+            username='old',
+            email='student@example.com',
+            password='x',
+        )
+
+        form = RegisterForm(self.data(email='Student@Example.com'))
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('email', form.errors)
+
+    def test_registration_normalizes_email(self):
+        form = RegisterForm(self.data(email='  NewStudent@Example.COM  '))
+
+        self.assertTrue(form.is_valid())
+        user = form.save()
+        self.assertEqual(user.email, 'newstudent@example.com')
+
 
 class TransactionFormTests(TestCase):
     def setUp(self):

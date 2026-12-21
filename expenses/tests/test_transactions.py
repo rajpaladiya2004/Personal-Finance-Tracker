@@ -2,6 +2,7 @@ from datetime import date
 
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import resolve, reverse
 
@@ -64,6 +65,20 @@ class AddTransactionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('amount', response.context['form'].errors)
         self.assertFalse(Transaction.objects.exists())
+
+    def test_database_rejects_zero_or_negative_transaction_amounts(self):
+        for amount in ('0.00', '-5.00'):
+            with self.subTest(amount=amount):
+                with transaction.atomic():
+                    with self.assertRaises(IntegrityError):
+                        Transaction.objects.create(
+                            user=self.user,
+                            title='Invalid transaction',
+                            amount=amount,
+                            transaction_type='expense',
+                            category=self.category,
+                            date=date(2026, 3, 10),
+                        )
 
     def test_add_transaction_requires_category(self):
         response = self.client.post(self.url, self.valid_data(category=''))
