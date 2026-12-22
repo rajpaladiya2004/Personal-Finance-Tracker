@@ -45,6 +45,12 @@ class AddTransactionTests(TestCase):
             Notification.objects.filter(user=self.user, transaction=transaction).exists()
         )
 
+    def test_add_transaction_uses_native_date_input(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, 'type="date"')
+        self.assertNotContains(response, 'Open calendar')
+
     def test_add_transaction_rejects_zero_amount(self):
         response = self.client.post(self.url, self.valid_data(amount='0'))
 
@@ -173,6 +179,8 @@ class EditTransactionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Groceries')
         self.assertContains(response, 'Weekly shopping')
+        self.assertContains(response, 'type="date"')
+        self.assertNotContains(response, 'Open calendar')
 
     def test_edit_transaction_url_uses_plural_transactions_path(self):
         edit_url = reverse('expenses:edit_transaction', args=[self.transaction.id])

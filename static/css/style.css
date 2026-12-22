@@ -1011,6 +1011,15 @@ hr {
 }
 
 @media (max-width: 640px) {
+    .table-scroll {
+        overflow-x: visible;
+    }
+
+    .transaction-table {
+        width: 100%;
+        min-width: 0;
+    }
+
     .site-nav {
         width: min(100%, calc(100% - 20px));
         justify-content: space-between;
