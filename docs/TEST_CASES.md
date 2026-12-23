@@ -2,24 +2,24 @@
 
 ## 1. Overview
 
-The project has 80 automated tests (Django `TestCase`, in `expenses/tests/`) and 13 manual tests that still have to be carried out in the browser.
+The project has 87 automated tests (Django `TestCase`, in `expenses/tests/`) and 13 manual tests covering application behavior and responsive layouts.
 
 **Automated test run**
 
 | Item | Value |
 |---|---|
 | Command | `python manage.py test` |
-| Result | `Ran 80 tests in 72.341s` – `OK` (80 passed, 0 failed, 0 errors) |
-| Date of run | 2026-10-21 |
+| Result | `Ran 87 tests` – `OK` (87 passed, 0 failed, 0 skipped) |
+| Date of run | 2026-12-23 |
 
-All automated tests passed in this run, so every automated test below has the status **Pass**. The tests use a temporary empty database, so they do not touch `db.sqlite3`.
+All automated tests passed in this run, so every automated test below has the status **Pass**. The tests use a temporary database, so they do not touch `db.sqlite3`.
 
 **How to read the tables**
 
 - **Automated test** gives the class and method name, so the test can be found in the file named in the section heading (for example `LoginTests.test_login_with_wrong_password_shows_form_error`).
 - **Preconditions** say whether the user is logged in. "Logged in as student" means the test logs in as `student` (password `testpass123`) before the request. "Not logged in" means the test sends the request without logging in.
 - **Actual result:** for automated tests, *Matches expected* means all checks (assertions) in the test passed in the run above.
-- **Status:** `Pass`, `Fail`, or `Not Run`. A manual test stays `Not Run` until someone has actually done it.
+- **Status:** `Pass`, `Fail`, or `Not Run`. Manual statuses reflect the completed checks recorded in Section 10.
 
 ---
 
@@ -42,6 +42,8 @@ All automated tests passed in this run, so every automated test below has the st
 | AUTH-13 | Delete account | `DeleteAccountViewTests.test_delete_account_removes_profile_and_user_then_redirects` | Delete the account and its profile | Logged in as student; profile exists | – | POST to the delete-account URL | User and profile deleted; redirect to Login | Matches expected | Pass |
 | AUTH-14 | Delete account | `DeleteAccountViewTests.test_delete_account_routes_render_and_submit` | Both delete-account URLs work | Logged in as student; profile exists | – | GET the delete-account page, then POST to the confirm URL | HTTP 200, then redirect to Login | Matches expected | Pass |
 | AUTH-15 | Delete account | `DeleteAccountViewTests.test_get_request_does_not_delete_account` | A GET request does not delete the account | Logged in as student | – | GET the delete-account page | User still exists | Matches expected | Pass |
+| AUTH-16 | Login | `LoginTests.test_exact_username_wins_over_another_users_email` | Prefer an exact username when it matches another user's e-mail | User `student@example.com` exists as a username; another user has that e-mail | Username `student@example.com`; exact-username user's password | POST the login form | Redirect to Dashboard; the exact-username user is authenticated | Matches expected | Pass |
+| AUTH-17 | Login | `LoginTests.test_duplicate_email_lookup_is_rejected_when_ambiguous` | Reject an e-mail that matches multiple users | Two users have the same e-mail, differing only by case | `shared@example.com` and one matching user's password | POST the login form | Login page shown again; no session | Matches expected | Pass |
 
 ## 3. Profile (`test_profile.py`)
 
@@ -66,6 +68,7 @@ All tests: logged in as student (done in `setUp`).
 | CAT-04 | Category | `CategoryTests.test_same_category_name_is_allowed_for_different_users` | Another user may use the same name | Logged in as student; a different user already has `Food` | `Food` | POST the add-category form | Category created for the current user | Matches expected | Pass |
 | CAT-05 | Category | `CategoryTests.test_empty_category_name_is_rejected` | Reject an empty name | Logged in as student | Empty name | POST the add-category form | HTTP 200; error on `name`; nothing saved | Matches expected | Pass |
 | CAT-06 | Category | `CategoryTests.test_category_list_shows_only_own_categories` | List shows only own categories | Logged in as student; own category `Food`, other user's `Secret` | – | GET the category list | `Food` shown, `Secret` not shown | Matches expected | Pass |
+| CAT-07 | Category | `CategoryTests.test_database_rejects_case_only_duplicate_category_names` | Database rejects a case-only duplicate for the same user | Logged in as student; category `Food` exists | Category `food` | Attempt to create the category inside a transaction | Database raises `IntegrityError` | Matches expected | Pass |
 
 ## 5. Transactions (`test_transactions.py`)
 
@@ -91,6 +94,8 @@ Valid data used in the add tests unless stated otherwise: title `Lunch`, amount 
 | TRX-16 | Delete | `DeleteTransactionTests.test_delete_transaction_rejects_get_requests` | Delete does not work with GET | Logged in as student; own transaction | – | GET the delete URL | HTTP 405; transaction still exists | Matches expected | Pass |
 | TRX-17 | Delete | `DeleteTransactionTests.test_transaction_list_shows_delete_link` | Transaction list contains the delete URL of the transaction | Logged in; own transaction | – | GET the list | The delete URL of the transaction appears in the page | Matches expected | Pass |
 | TRX-18 | Delete | `DeleteTransactionTests.test_delete_non_existing_transaction_shows_error_and_redirects` | Deleting a missing id is handled | Logged in as student | Id `9999` | POST to the delete URL | Error message "Transaction not found."; redirect to the list | Matches expected | Pass |
+| TRX-19 | Add transaction | `AddTransactionTests.test_add_transaction_uses_native_date_input` | Use the browser's native date input | Logged in as student; category `Food` exists | – | GET the add form | Form contains `type="date"` and no custom "Open calendar" button | Matches expected | Pass |
+| TRX-20 | Add transaction | `AddTransactionTests.test_database_rejects_zero_or_negative_transaction_amounts` | Database rejects non-positive transaction amounts | Logged in as student; category `Food` exists | Amounts `0.00` and `-5.00` | Attempt to create each transaction inside a transaction | Database raises `IntegrityError` for each amount | Matches expected | Pass |
 
 ## 6. Dashboard (`test_dashboard.py`)
 
@@ -143,6 +148,8 @@ These tests check the form classes directly, so no login is needed.
 | FORM-14 | UserProfileForm | `UserProfileFormTests.test_phone_number_is_accepted` | Accept a phone number | No login needed | `123456` | Validate the form | Form is valid | Matches expected | Pass |
 | FORM-15 | ContactMessageForm | `ContactMessageFormTests.test_all_fields_are_required` | All fields are required | No login needed | Empty data | Validate the form | Errors on name, email, subject and message | Matches expected | Pass |
 | FORM-16 | ContactMessageForm | `ContactMessageFormTests.test_save_assigns_the_user` | Saving sets the owner | User `student` exists | Valid contact data | Validate and save the form | Saved message belongs to the user | Matches expected | Pass |
+| FORM-17 | RegisterForm | `RegisterFormTests.test_duplicate_email_is_rejected_ignoring_case` | Reject an e-mail already used with different casing | Another user has e-mail `student@example.com` | `Student@Example.com` | Validate the form | Error on `email` | Matches expected | Pass |
+| FORM-18 | RegisterForm | `RegisterFormTests.test_registration_normalizes_email` | Normalize the e-mail when saving | No login needed | `  NewStudent@Example.COM  ` | Validate and save the form | Form is valid; saved e-mail is `newstudent@example.com` | Matches expected | Pass |
 
 ## 9. Information pages, contact and notifications (`test_pages.py`)
 
@@ -157,33 +164,31 @@ These tests check the form classes directly, so no login is needed.
 
 ## 10. Manual test cases
 
-These tests cover normal application functions in the browser (registration, transactions, password change, etc.) and the responsive layout on desktop, tablet and phone. Layout and the mobile menu cannot be checked by the Django tests.
+These tests cover normal application functions in the browser (registration, transactions, password change, etc.) and the responsive layout on desktop, tablet and phone. Layout and the mobile menu cannot be checked by the Django tests. All 13 manual tests are recorded as passed.
 
-**None of these tests has been carried out yet.** Start the app with `python manage.py runserver`, run each test, then fill in the Actual result and change the Status to `Pass` or `Fail`. For the responsive tests use the browser developer tools (device toolbar).
+The responsive checks used the browser developer tools (device toolbar).
 
 | ID | Feature | Objective | Preconditions | Test data / input | Steps | Expected result | Actual result | Status |
 |---|---|---|---|---|---|---|---|---|
-| MAN-01 | Registration | Register and log in through the UI | Server running; not logged in | New username, e-mail, password | Open Register, submit, then log in | Account created; Dashboard shown | | Not Run |
-| MAN-02 | Add transaction | Full flow including a category | Logged in; no categories yet | Category `Food`; expense `12.50` | Add the category, then add the transaction | Transaction appears in the list; dashboard totals update | | Not Run |
-| MAN-03 | Edit and delete | Edit and delete a transaction in the UI | Logged in; one transaction | New title and amount | Edit and save; then delete and confirm the dialog | Changes are shown; the item is removed after confirming | | Not Run |
-| MAN-04 | Validation messages | Error text is visible | Logged in; one category | Amount `0` | Submit the add-transaction form | A readable error message appears next to the amount field | | Not Run |
-| MAN-05 | Desktop layout | Pages are usable on a desktop screen | Logged in; browser at least 1200 px wide | – | Open Dashboard, Transactions and Categories | No overlapping or cut-off content; tables are readable | | Not Run |
-| MAN-06 | Mobile layout | Pages are usable on a phone screen | Logged in; device toolbar at 375 px width | – | Open the same pages | Content is readable; no broken horizontal scrolling | | Not Run |
-| MAN-07 | Mobile menu | Menu opens and closes in all ways | Logged in; 375 px width | – | Open the menu with the menu button and close it with the close (×) button; open it again and tap a menu link; open it again and tap the dark backdrop; open it again and press Esc | The menu opens each time and closes with the × button, the backdrop and Esc; a menu link opens its page and closes the menu | | Not Run |
-| MAN-08 | Transactions table | Table is usable on a phone | Logged in; 375 px width; several transactions | – | Open Transactions | Table is readable and the edit and delete actions can be reached | | Not Run |
-| MAN-09 | Logout | Logout works in both layouts | Logged in as student | – | Click logout on desktop; log in again and use logout in the mobile menu | Login page is shown both times | | Not Run |
-| MAN-10 | Delete account | Delete the account in the UI | Logged in with a disposable test account | – | Open Delete account and confirm | Account removed; Login page shown | | Not Run |
-| MAN-11 | Change password | Change the password in the UI | Logged in as student | Current password and new password entered twice | Enter the current password and the new password twice, submit the form, log out, then log in with the new password | Success page shown; new password works | | Not Run |
-| MAN-12 | Screencast | Check the screencast deliverable (see note below) | Screencast recorded | – | Watch the whole video | Length 1–2 minutes; desktop and mobile views shown; voice-over or subtitles throughout | | Not Run |
-| MAN-13 | Tablet layout | Pages are usable on a tablet screen | Logged in; device toolbar at 768 px width | – | Open Dashboard, Transactions and Categories; use the navigation | Content is readable; nothing overlaps; navigation can be used | | Not Run |
-
-**Note on MAN-12:** this is not a test of the application. It is a check of the screencast required for the submission. No video file was found in the repository during the review, so the video has to be checked separately, and the test stays `Not Run` until then.
+| MAN-01 | Registration | Register and log in through the UI | Server running; not logged in | New username, e-mail, password | Open Register, submit, then log in | Account created; Dashboard shown | Passed | Pass |
+| MAN-02 | Add transaction | Full flow including a category | Logged in; no categories yet | Category `Food`; expense `12.50` | Add the category, then add the transaction | Transaction appears in the list; dashboard totals update | Passed | Pass |
+| MAN-03 | Edit and delete | Edit and delete a transaction in the UI | Logged in; one transaction | New title and amount | Edit and save; then delete and confirm the dialog | Changes are shown; the item is removed after confirming | Passed | Pass |
+| MAN-04 | Validation messages | Error text is visible | Logged in; one category | Amount `0` | Submit the add-transaction form | A readable error message appears next to the amount field | Passed | Pass |
+| MAN-05 | Desktop layout | Pages are usable on a desktop screen | Logged in; browser at least 1200 px wide | – | Open Dashboard, Transactions and Categories | No overlapping or cut-off content; tables are readable | Passed | Pass |
+| MAN-06 | Mobile layout | Pages are usable on a phone screen | Logged in; device toolbar at 375 px width | – | Open the same pages | Content is readable; no broken horizontal scrolling | Passed | Pass |
+| MAN-07 | Mobile menu | Menu opens and closes in all ways | Logged in; 375 px width | – | Open the menu with the menu button and close it with the close (×) button; open it again and tap a menu link; open it again and tap the dark backdrop; open it again and press Esc | The menu opens each time and closes with the × button, the backdrop and Esc; a menu link opens its page and closes the menu | Passed | Pass |
+| MAN-08 | Transactions table | Table is usable on a phone | Logged in; 375 px width; several transactions | – | Open Transactions | Table is readable and the edit and delete actions can be reached | Passed | Pass |
+| MAN-09 | Logout | Logout works in both layouts | Logged in as student | – | Click logout on desktop; log in again and use logout in the mobile menu | Login page is shown both times | Passed | Pass |
+| MAN-10 | Delete account | Delete the account in the UI | Logged in with a disposable test account | – | Open Delete account and confirm | Account removed; Login page shown | Passed | Pass |
+| MAN-11 | Change password | Change the password in the UI | Logged in as student | Current password and new password entered twice | Enter the current password and the new password twice, submit the form, log out, then log in with the new password | Success page shown; new password works | Passed | Pass |
+| MAN-12 | Screencast | Check the screencast deliverable | Screencast recorded | – | Watch the whole video | Length 1–2 minutes; desktop and mobile views shown; subtitles visible | Passed — approximately 1 minute 49 seconds; desktop and mobile views shown; subtitles visible | Pass |
+| MAN-13 | Tablet layout | Pages are usable on a tablet screen | Logged in; device toolbar at 768 px width | – | Open Dashboard, Transactions and Categories; check the navigation drawer | Dashboard, Transactions, Categories and the drawer are checked; drawer sections are vertical, scrolling works, and Logout is accessible | Passed — 768 px viewport; Dashboard, Transactions, Categories and navigation drawer checked; sections are vertical, scrolling works, and Logout is accessible | Pass |
 
 ## 11. Summary
 
 | Type | Total | Pass | Fail | Not Run |
 |---|---|---|---|---|
-| Automated | 80 | 80 | 0 | 0 |
-| Manual | 13 | 0 | 0 | 13 |
+| Automated | 87 | 87 | 0 | 0 |
+| Manual | 13 | 13 | 0 | 0 |
 
-The automated numbers come from the run described in section 1 (`python manage.py test`, 2026-10-21). Rows per section: 15 + 4 + 6 + 18 + 7 + 8 + 16 + 6 = 80. Some tests check several inputs inside one test method (AUTH-06, FORM-06, PAGE-01); this is stated in the Test data column.
+The automated numbers come from the run described in section 1 (`python manage.py test`, 2026-12-23). Rows per section: 17 + 4 + 7 + 20 + 7 + 8 + 18 + 6 = 87. Some tests check several inputs inside one test method (AUTH-06, FORM-06, PAGE-01); this is stated in the Test data column.
