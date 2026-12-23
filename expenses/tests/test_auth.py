@@ -1,8 +1,10 @@
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.crypto import get_random_string
 
 from ..models import UserProfile
 
@@ -71,20 +73,29 @@ class LoginTests(TestCase):
         self.assertEqual(int(self.client.session['_auth_user_id']), username_user.id)
 
     def test_duplicate_email_lookup_is_rejected_when_ambiguous(self):
-        User.objects.create_user(
+        credential_one = get_random_string(24)
+        credential_two = get_random_string(24)
+        User.objects.create(
             username='email-one',
             email='shared@example.com',
-            password='pass-one',
+            password=make_password(credential_one),
         )
-        User.objects.create_user(
+        User.objects.create(
             username='email-two',
             email='SHARED@example.com',
-            password='pass-two',
+            password=make_password(credential_two),
+        )
+
+        self.assertIsNotNone(
+            authenticate(username='email-one', password=credential_one)
+        )
+        self.assertIsNotNone(
+            authenticate(username='email-two', password=credential_two)
         )
 
         response = self.client.post(
             reverse('expenses:login'),
-            {'username': 'shared@example.com', 'password': 'pass-one'},
+            {'username': 'shared@example.com', 'password': credential_one},
         )
 
         self.assertEqual(response.status_code, 200)
