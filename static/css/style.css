@@ -553,6 +553,46 @@ button {
     display: block;
 }
 
+.category-field {
+    margin-bottom: 14px;
+}
+
+.category-field-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+}
+
+.category-create {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.category-create input {
+    flex: 1;
+    min-width: 0;
+}
+
+.category-create button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    margin: 0;
+}
+
+.category-create-message {
+    margin: 6px 0 0;
+}
+
+.category-create-message:empty {
+    display: none;
+}
+
+.category-create-message.error {
+    color: #b42318;
+}
+
 .login-page {
     min-height: calc(100vh - 220px);
     display: flex;
@@ -1171,6 +1211,10 @@ hr {
 }
 
 @media (max-width: 640px) {
+    .category-field-options {
+        grid-template-columns: 1fr;
+    }
+
     .table-scroll {
         overflow-x: visible;
     }

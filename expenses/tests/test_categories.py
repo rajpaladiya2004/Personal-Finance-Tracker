@@ -25,6 +25,20 @@ class CategoryTests(TestCase):
             Notification.objects.filter(user=self.user, title='New category added').exists()
         )
 
+    def test_ajax_add_category_returns_json_and_creates_notification(self):
+        response = self.client.post(
+            reverse('expenses:add_category'),
+            {'name': 'Travel'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        category = Category.objects.get(user=self.user, name='Travel')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'id': category.id, 'name': 'Travel'})
+        self.assertTrue(
+            Notification.objects.filter(user=self.user, title='New category added').exists()
+        )
+
     def test_duplicate_category_name_is_rejected_case_insensitively(self):
         Category.objects.create(user=self.user, name='Food')
 
@@ -47,6 +61,30 @@ class CategoryTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('name', response.context['form'].errors)
+        self.assertFalse(Category.objects.filter(user=self.user).exists())
+
+    def test_ajax_duplicate_category_name_returns_400(self):
+        Category.objects.create(user=self.user, name='Food')
+
+        response = self.client.post(
+            reverse('expenses:add_category'),
+            {'name': 'food'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('name', response.json()['errors'])
+        self.assertEqual(Category.objects.filter(user=self.user).count(), 1)
+
+    def test_ajax_empty_category_name_returns_400(self):
+        response = self.client.post(
+            reverse('expenses:add_category'),
+            {'name': ''},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('name', response.json()['errors'])
         self.assertFalse(Category.objects.filter(user=self.user).exists())
 
     def test_category_list_shows_only_own_categories(self):

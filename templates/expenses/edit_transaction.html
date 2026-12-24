@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Edit Transaction - Personal Finance Tracker{% endblock %}
 
@@ -26,11 +27,18 @@
             {{ form.transaction_type.errors }}
         </p>
 
-        <p>
+        <div class="category-field">
             <label for="{{ form.category.id_for_label }}">Category:</label>
-            {{ form.category }}
+            <div class="category-field-options">
+                {{ form.category }}
+                <div class="category-create" data-category-create data-add-category-url="{% url 'expenses:add_category' %}">
+                    <input type="text" name="new_category" maxlength="100" placeholder="New category" aria-label="New category">
+                    <button type="button">Add</button>
+                </div>
+            </div>
             {{ form.category.errors }}
-        </p>
+            <p class="category-create-message" data-category-message aria-live="polite"></p>
+        </div>
 
         <p>
             <label for="{{ form.description.id_for_label }}">Description:</label>
@@ -48,4 +56,8 @@
     </form>
 
     <p><a class="back-link" href="{% url 'expenses:transaction_list' %}">Back to Transactions</a></p>
+{% endblock %}
+
+{% block page_scripts %}
+    <script src="{% static 'js/category_quick_add.js' %}"></script>
 {% endblock %}
