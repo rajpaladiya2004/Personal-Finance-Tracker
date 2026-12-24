@@ -1,4 +1,5 @@
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_required
 from django.urls import path
 from django.views.generic import TemplateView
 
@@ -31,8 +32,10 @@ urlpatterns = [
     ),
     path(
         'change-password/success/',
-        TemplateView.as_view(
-            template_name='expenses/change_password_done.html',
+        login_required(
+            TemplateView.as_view(
+                template_name='expenses/change_password_done.html',
+            )
         ),
         name='change_password_done',
     ),

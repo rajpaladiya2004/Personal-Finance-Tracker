@@ -111,6 +111,28 @@ class LoginTests(TestCase):
 
 
 class AccessControlTests(TestCase):
+    def test_logged_out_navigation_shows_login_and_register_only(self):
+        response = self.client.get(reverse('expenses:home'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{reverse("expenses:login")}">Login</a>')
+        self.assertContains(response, f'href="{reverse("expenses:register")}">Register</a>')
+        self.assertNotContains(response, 'href="/dashboard/"')
+        self.assertNotContains(response, 'href="/change-password/"')
+        self.assertNotContains(response, 'Delete Account')
+        self.assertNotContains(response, 'Logout')
+
+    def test_password_change_success_requires_login(self):
+        url = reverse('expenses:change_password_done')
+
+        response = self.client.get(url)
+
+        self.assertRedirects(
+            response,
+            f'/login/?next={url}',
+            fetch_redirect_response=False,
+        )
+
     def test_protected_pages_redirect_anonymous_users_to_login(self):
         protected_routes = [
             'expenses:dashboard',
