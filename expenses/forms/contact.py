@@ -1,9 +1,13 @@
+"""Form for messages sent through the contact page."""
+
 from django import forms
 
 from ..models import ContactMessage
 
 
 class ContactMessageForm(forms.ModelForm):
+    """Save a contact message with the signed-in user."""
+
     class Meta:
         model = ContactMessage
         fields = ['name', 'email', 'subject', 'message']

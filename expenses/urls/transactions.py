@@ -1,3 +1,5 @@
+"""URL routes for categories and transactions."""
+
 from django.urls import path
 
 from .. import views

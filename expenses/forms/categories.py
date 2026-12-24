@@ -1,9 +1,13 @@
+"""Form for creating user-owned categories."""
+
 from django import forms
 
 from ..models import Category
 
 
 class CategoryForm(forms.ModelForm):
+    """Validate a category name for its owner."""
+
     class Meta:
         model = Category
         fields = ['name']

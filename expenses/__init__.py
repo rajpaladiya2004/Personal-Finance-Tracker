@@ -1,0 +1,1 @@
+"""The expenses app package."""

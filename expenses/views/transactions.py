@@ -1,3 +1,5 @@
+"""Views for adding, editing, listing, and deleting transactions."""
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -11,6 +13,7 @@ from ..models import Category, Notification, Transaction
 
 @login_required
 def add_transaction(request):
+    """Create a transaction for the signed-in user."""
     categories = Category.objects.filter(user=request.user).order_by('name')
 
     if not categories.exists():
@@ -44,6 +47,7 @@ def add_transaction(request):
 
 @login_required
 def edit_transaction(request, transaction_id):
+    """Edit one of the signed-in user's transactions."""
     transaction = get_object_or_404(Transaction, id=transaction_id, user=request.user)
 
     if request.method == 'POST':
@@ -61,6 +65,7 @@ def edit_transaction(request, transaction_id):
 @login_required
 @require_POST
 def delete_transaction(request, transaction_id):
+    """Delete one of the signed-in user's transactions."""
     is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     transaction = Transaction.objects.filter(id=transaction_id, user=request.user).first()
 
@@ -80,6 +85,7 @@ def delete_transaction(request, transaction_id):
 
 @login_required
 def transaction_list(request):
+    """Show the signed-in user's transactions."""
     transactions = Transaction.objects.filter(user=request.user).order_by('-date')
     paginator = Paginator(transactions, 10)
     page_obj = paginator.get_page(request.GET.get('page'))

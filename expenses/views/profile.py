@@ -1,3 +1,5 @@
+"""View for updating the signed-in user's profile."""
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
@@ -8,6 +10,7 @@ from ..models import UserProfile
 
 @login_required
 def profile(request):
+    """Show or save the signed-in user's profile."""
     profile, created = UserProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':

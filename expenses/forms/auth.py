@@ -1,9 +1,13 @@
+"""Registration form for new user accounts."""
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
 
 class RegisterForm(UserCreationForm):
+    """Validate the details for a new account."""
+
     email = forms.EmailField()
 
     class Meta:

@@ -1,3 +1,5 @@
+"""Tests for dashboard totals and recent activity."""
+
 from datetime import date, timedelta
 from decimal import Decimal
 

@@ -1,3 +1,5 @@
+"""Tests that keep user data separate."""
+
 from datetime import date
 from decimal import Decimal
 

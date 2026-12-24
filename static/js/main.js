@@ -48,17 +48,20 @@ document.addEventListener('DOMContentLoaded', () => {
         mobileNav.removeAttribute('inert');
         mobileNav.setAttribute('aria-hidden', 'false');
         toggleButton.setAttribute('aria-expanded', 'true');
+        // Start keyboard users at the control that closes the drawer.
         closeButton.focus();
     };
 
     const closeNav = () => {
         const wasOpen = body.classList.contains('mobile-nav-open');
         body.classList.remove('mobile-nav-open');
+        // Keep the off-screen links out of the Tab order while the drawer is closed.
         mobileNav.setAttribute('inert', '');
         mobileNav.setAttribute('aria-hidden', 'true');
         toggleButton.setAttribute('aria-expanded', 'false');
 
         if (wasOpen) {
+            // Return keyboard focus to the button that opened the drawer.
             toggleButton.focus();
         }
     };

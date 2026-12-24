@@ -1,3 +1,5 @@
+"""URL routes for the expenses app."""
+
 from django.urls import include, path
 
 app_name = 'expenses'

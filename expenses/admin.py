@@ -1,3 +1,5 @@
+"""Admin setup for finance records."""
+
 from django.contrib import admin
 from .models import Category, ContactMessage, Notification, Transaction
 

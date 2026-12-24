@@ -1,3 +1,5 @@
+"""App configuration for expenses."""
+
 from django.apps import AppConfig
 
 

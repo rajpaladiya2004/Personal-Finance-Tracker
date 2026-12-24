@@ -1,3 +1,5 @@
+"""Views for landing, registration, and account access."""
+
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
@@ -8,12 +10,14 @@ from ..models import UserProfile
 
 
 def home(request):
+    """Show the landing page or redirect signed-in users."""
     if request.user.is_authenticated:
         return redirect('expenses:dashboard')
     return render(request, 'expenses/home.html')
 
 
 def register(request):
+    """Create a user account from the registration form."""
     if request.user.is_authenticated:
         return redirect('expenses:dashboard')
 
@@ -31,6 +35,7 @@ def register(request):
 
 @login_required
 def delete_account(request):
+    """Delete the signed-in user's account."""
     if request.method == 'POST':
         user = request.user
         UserProfile.objects.filter(user=user).delete()

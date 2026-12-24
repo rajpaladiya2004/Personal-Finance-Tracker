@@ -1,3 +1,5 @@
+"""Tests for authentication and account access."""
+
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User

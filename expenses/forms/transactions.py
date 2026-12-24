@@ -1,9 +1,13 @@
+"""Form for adding and editing transactions."""
+
 from django import forms
 
 from ..models import Category, Transaction
 
 
 class TransactionForm(forms.ModelForm):
+    """Validate transaction details and the user's category."""
+
     class Meta:
         model = Transaction
         fields = ['title', 'amount', 'transaction_type', 'category', 'description', 'date']

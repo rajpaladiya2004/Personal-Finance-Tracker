@@ -1,3 +1,5 @@
+"""View for the signed-in user's finance summary."""
+
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth, TruncYear
@@ -8,6 +10,7 @@ from ..models import Transaction, UserProfile
 
 @login_required
 def dashboard(request):
+    """Show totals and recent activity for the signed-in user."""
     profile, created = UserProfile.objects.get_or_create(user=request.user)
 
     total_income = Transaction.objects.filter(

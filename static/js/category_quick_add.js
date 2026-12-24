@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const button = container.querySelector('button');
         const message = form.querySelector('[data-category-message]');
         const categorySelect = form.querySelector('select[name="category"]');
+        // Django requires the form token on this fetch POST.
         const csrfToken = form.querySelector('input[name="csrfmiddlewaretoken"]');
 
         const showMessage = (text, isError) => {
@@ -50,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     showMessage('Category added.', false);
                 })
                 .catch((error) => {
+                    // Request and JSON parsing errors have no field message to show.
                     const errorMessage = error instanceof TypeError || error instanceof SyntaxError
                         ? 'Could not add category. Please try again.'
                         : error.message;

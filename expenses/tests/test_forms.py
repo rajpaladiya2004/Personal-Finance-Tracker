@@ -1,3 +1,5 @@
+"""Tests for forms used by the expenses app."""
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 

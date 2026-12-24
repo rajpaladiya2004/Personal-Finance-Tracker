@@ -1,3 +1,5 @@
+"""Tests for category creation and listing."""
+
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.test import TestCase

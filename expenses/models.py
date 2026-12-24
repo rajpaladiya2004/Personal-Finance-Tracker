@@ -1,9 +1,13 @@
+"""Data models for transactions and related user records."""
+
 from django.db import models
 from django.db.models.functions import Lower
 from django.contrib.auth.models import User
 
 
 class Category(models.Model):
+    """A category owned by one user."""
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
 
@@ -23,6 +27,8 @@ class Category(models.Model):
 
 
 class UserProfile(models.Model):
+    """Extra details for a user account."""
+
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     phone_number = models.CharField(max_length=20, blank=True)
 
@@ -31,6 +37,8 @@ class UserProfile(models.Model):
 
 
 class Transaction(models.Model):
+    """An income or expense record."""
+
     TRANSACTION_TYPES = [
         ('income', 'Income'),
         ('expense', 'Expense'),
@@ -59,6 +67,8 @@ class Transaction(models.Model):
 
 
 class ContactMessage(models.Model):
+    """A message sent through the contact form."""
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     email = models.EmailField()
@@ -74,6 +84,8 @@ class ContactMessage(models.Model):
 
 
 class Notification(models.Model):
+    """A notification shown to its owner."""
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     title = models.CharField(max_length=200)
     message = models.CharField(max_length=255)

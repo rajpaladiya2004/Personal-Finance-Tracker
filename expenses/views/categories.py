@@ -1,3 +1,5 @@
+"""Views for adding and listing categories."""
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -9,6 +11,7 @@ from ..models import Category, Notification
 
 @login_required
 def add_category(request):
+    """Add a category for the signed-in user."""
     is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
     if request.method == 'POST':
@@ -34,5 +37,6 @@ def add_category(request):
 
 @login_required
 def category_list(request):
+    """Show the signed-in user's categories."""
     categories = Category.objects.filter(user=request.user).order_by('name')
     return render(request, 'expenses/category_list.html', {'categories': categories})

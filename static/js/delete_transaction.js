@@ -30,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
             event.preventDefault();
 
             const button = form.querySelector('button[type="submit"]');
+            // Django requires the form token on this fetch POST.
             const csrfToken = form.querySelector('input[name="csrfmiddlewaretoken"]');
 
             if (!csrfToken) {
@@ -78,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 })
                 .catch((error) => {
+                    // Keep the row so the user can retry after a failed request.
                     const message = error.message === 'Transaction not found.'
                         ? error.message
                         : 'Could not delete transaction. Please try again.';

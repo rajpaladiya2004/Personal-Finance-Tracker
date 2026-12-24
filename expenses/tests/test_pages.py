@@ -1,3 +1,5 @@
+"""Tests for information, contact, and notification pages."""
+
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.test import TestCase
