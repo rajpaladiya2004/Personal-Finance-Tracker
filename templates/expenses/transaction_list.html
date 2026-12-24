@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Transactions - Personal Finance Tracker{% endblock %}
 
@@ -64,4 +65,8 @@
     {% endif %}
 
     <p><a class="back-link" href="{% url 'expenses:home' %}">Back to Home</a></p>
+{% endblock %}
+
+{% block page_scripts %}
+    <script src="{% static 'js/delete_transaction.js' %}"></script>
 {% endblock %}

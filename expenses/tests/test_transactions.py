@@ -3,7 +3,7 @@ from datetime import date
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import resolve, reverse
 
 from ..models import Category, Notification, Transaction
@@ -258,6 +258,50 @@ class DeleteTransactionTests(TestCase):
         self.assertFalse(
             Transaction.objects.filter(id=self.transaction.id).exists()
         )
+
+    def test_ajax_delete_transaction_returns_json_and_removes_item(self):
+        self.client.login(username='student', password='testpass123')
+
+        response = self.client.post(
+            reverse('expenses:delete_transaction', args=[self.transaction.id]),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'success': True})
+        self.assertFalse(Transaction.objects.filter(id=self.transaction.id).exists())
+
+    def test_ajax_delete_of_another_users_transaction_returns_404(self):
+        other_user = User.objects.create_user(username='other', password='testpass123')
+        other_transaction = Transaction.objects.create(
+            user=other_user,
+            title='Other transaction',
+            amount='7.00',
+            transaction_type='expense',
+            date=date(2026, 4, 2),
+        )
+        self.client.login(username='student', password='testpass123')
+
+        response = self.client.post(
+            reverse('expenses:delete_transaction', args=[other_transaction.id]),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json(), {'error': 'Transaction not found.'})
+        self.assertTrue(Transaction.objects.filter(id=other_transaction.id).exists())
+
+    def test_ajax_delete_without_csrf_token_returns_403(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+
+        response = client.post(
+            reverse('expenses:delete_transaction', args=[self.transaction.id]),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Transaction.objects.filter(id=self.transaction.id).exists())
 
     def test_delete_transaction_rejects_get_requests(self):
         self.client.login(username='student', password='testpass123')
