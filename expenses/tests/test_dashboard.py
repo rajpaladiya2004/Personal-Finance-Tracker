@@ -88,6 +88,17 @@ class DashboardTotalsTests(TestCase):
         self.assertEqual(response.context['total_expenses'], Decimal('50.00'))
         self.assertEqual(response.context['balance'], Decimal('100.00'))
 
+    def test_dashboard_formats_amounts_to_two_decimal_places(self):
+        self.add('10.10', 'expense', self.food, date(2026, 1, 5))
+        self.add('20.20', 'expense', self.travel, date(2026, 1, 6))
+
+        response = self.client.get(reverse('expenses:dashboard'))
+
+        self.assertContains(response, '<p>&euro;0.00</p>')
+        self.assertContains(response, '<p>&euro;30.30</p>')
+        self.assertContains(response, '<p>&euro;-30.30</p>')
+        self.assertNotContains(response, '30.300')
+
     def test_balance_is_negative_when_expenses_exceed_income(self):
         self.add('10.00', 'income', self.food, date(2026, 1, 5))
         self.add('25.00', 'expense', self.food, date(2026, 1, 6))
