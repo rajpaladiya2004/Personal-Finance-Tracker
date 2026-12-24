@@ -45,14 +45,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const openNav = () => {
         body.classList.add('mobile-nav-open');
+        mobileNav.removeAttribute('inert');
         mobileNav.setAttribute('aria-hidden', 'false');
         toggleButton.setAttribute('aria-expanded', 'true');
+        closeButton.focus();
     };
 
     const closeNav = () => {
+        const wasOpen = body.classList.contains('mobile-nav-open');
         body.classList.remove('mobile-nav-open');
+        mobileNav.setAttribute('inert', '');
         mobileNav.setAttribute('aria-hidden', 'true');
         toggleButton.setAttribute('aria-expanded', 'false');
+
+        if (wasOpen) {
+            toggleButton.focus();
+        }
     };
 
     toggleButton.addEventListener('click', () => {
