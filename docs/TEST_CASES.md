@@ -2,15 +2,15 @@
 
 ## 1. Overview
 
-The project has 87 automated tests (Django `TestCase`, in `expenses/tests/`) and 13 manual tests covering application behavior and responsive layouts.
+The project has 96 automated tests (Django `TestCase`, in `expenses/tests/`) and 15 manual tests covering application behavior and responsive layouts.
 
 **Automated test run**
 
 | Item | Value |
 |---|---|
 | Command | `python manage.py test` |
-| Result | `Ran 87 tests` – `OK` (87 passed, 0 failed, 0 skipped) |
-| Date of run | 2026-12-23 |
+| Result | `Ran 96 tests` – `OK` (96 passed, 0 failed, 0 skipped) |
+| Date of run | 2026-12-24 |
 
 All automated tests passed in this run, so every automated test below has the status **Pass**. The tests use a temporary database, so they do not touch `db.sqlite3`.
 
@@ -44,6 +44,8 @@ All automated tests passed in this run, so every automated test below has the st
 | AUTH-15 | Delete account | `DeleteAccountViewTests.test_get_request_does_not_delete_account` | A GET request does not delete the account | Logged in as student | – | GET the delete-account page | User still exists | Matches expected | Pass |
 | AUTH-16 | Login | `LoginTests.test_exact_username_wins_over_another_users_email` | Prefer an exact username when it matches another user's e-mail | User `student@example.com` exists as a username; another user has that e-mail | Username `student@example.com`; exact-username user's password | POST the login form | Redirect to Dashboard; the exact-username user is authenticated | Matches expected | Pass |
 | AUTH-17 | Login | `LoginTests.test_duplicate_email_lookup_is_rejected_when_ambiguous` | Reject an e-mail that matches multiple users | Two users have the same e-mail, differing only by case | `shared@example.com` and one matching user's password | POST the login form | Login page shown again; no session | Matches expected | Pass |
+| AUTH-18 | Navigation | `AccessControlTests.test_logged_out_navigation_shows_login_and_register_only` | Show only Login and Register when logged out | Not logged in | – | GET the landing page | Login and Register are shown; private links are absent | Matches expected | Pass |
+| AUTH-19 | Password change | `AccessControlTests.test_password_change_success_requires_login` | Protect the password-change success page | Not logged in | – | GET the success URL | Redirect to Login with the success URL as `next` | Matches expected | Pass |
 
 ## 3. Profile (`test_profile.py`)
 
@@ -69,6 +71,9 @@ All tests: logged in as student (done in `setUp`).
 | CAT-05 | Category | `CategoryTests.test_empty_category_name_is_rejected` | Reject an empty name | Logged in as student | Empty name | POST the add-category form | HTTP 200; error on `name`; nothing saved | Matches expected | Pass |
 | CAT-06 | Category | `CategoryTests.test_category_list_shows_only_own_categories` | List shows only own categories | Logged in as student; own category `Food`, other user's `Secret` | – | GET the category list | `Food` shown, `Secret` not shown | Matches expected | Pass |
 | CAT-07 | Category | `CategoryTests.test_database_rejects_case_only_duplicate_category_names` | Database rejects a case-only duplicate for the same user | Logged in as student; category `Food` exists | Category `food` | Attempt to create the category inside a transaction | Database raises `IntegrityError` | Matches expected | Pass |
+| CAT-08 | Category (AJAX) | `CategoryTests.test_ajax_add_category_returns_json_and_creates_notification` | Add a category from an AJAX request | Logged in as student | `Travel` | POST the add-category URL with the AJAX header | HTTP 200; JSON contains the new category id and name; notification is created | Matches expected | Pass |
+| CAT-09 | Category (AJAX) | `CategoryTests.test_ajax_duplicate_category_name_returns_400` | Reject a duplicate name in an AJAX request | Logged in as student; category `Food` exists | `food` | POST the add-category URL with the AJAX header | HTTP 400; name error returned; category count unchanged | Matches expected | Pass |
+| CAT-10 | Category (AJAX) | `CategoryTests.test_ajax_empty_category_name_returns_400` | Reject an empty name in an AJAX request | Logged in as student | Empty name | POST the add-category URL with the AJAX header | HTTP 400; name error returned; no category saved | Matches expected | Pass |
 
 ## 5. Transactions (`test_transactions.py`)
 
@@ -96,6 +101,9 @@ Valid data used in the add tests unless stated otherwise: title `Lunch`, amount 
 | TRX-18 | Delete | `DeleteTransactionTests.test_delete_non_existing_transaction_shows_error_and_redirects` | Deleting a missing id is handled | Logged in as student | Id `9999` | POST to the delete URL | Error message "Transaction not found."; redirect to the list | Matches expected | Pass |
 | TRX-19 | Add transaction | `AddTransactionTests.test_add_transaction_uses_native_date_input` | Use the browser's native date input | Logged in as student; category `Food` exists | – | GET the add form | Form contains `type="date"` and no custom "Open calendar" button | Matches expected | Pass |
 | TRX-20 | Add transaction | `AddTransactionTests.test_database_rejects_zero_or_negative_transaction_amounts` | Database rejects non-positive transaction amounts | Logged in as student; category `Food` exists | Amounts `0.00` and `-5.00` | Attempt to create each transaction inside a transaction | Database raises `IntegrityError` for each amount | Matches expected | Pass |
+| TRX-21 | Delete (AJAX) | `DeleteTransactionTests.test_ajax_delete_transaction_returns_json_and_removes_item` | Delete a transaction through AJAX | Logged in as student; own transaction exists | Transaction id | POST the delete URL with the AJAX header | HTTP 200; JSON reports success; transaction is removed | Matches expected | Pass |
+| TRX-22 | Delete (AJAX) | `DeleteTransactionTests.test_ajax_delete_of_another_users_transaction_returns_404` | Keep another user's transaction protected | Logged in as student; another user's transaction exists | Other user's transaction id | POST the delete URL with the AJAX header | HTTP 404; transaction remains | Matches expected | Pass |
+| TRX-23 | Delete (AJAX) | `DeleteTransactionTests.test_ajax_delete_without_csrf_token_returns_403` | Require a CSRF token for AJAX deletion | Logged in as student; own transaction exists; CSRF checks enabled | No CSRF token | POST the delete URL with the AJAX header | HTTP 403; transaction remains | Matches expected | Pass |
 
 ## 6. Dashboard (`test_dashboard.py`)
 
@@ -110,6 +118,7 @@ All tests: logged in as student.
 | DASH-05 | Dashboard | `DashboardTotalsTests.test_balance_is_negative_when_expenses_exceed_income` | Balance can be negative | Logged in as student; income 10.00, expense 25.00 | – | GET the dashboard | Balance -15.00 | Matches expected | Pass |
 | DASH-06 | Dashboard | `DashboardTotalsTests.test_category_expenses_are_grouped_and_exclude_income` | Expenses are grouped by category, income excluded | Logged in as student; Food 30.50 and 10.00, Travel 19.50, income 500.00 | – | GET the dashboard | Food 40.50, Travel 19.50; income not counted | Matches expected | Pass |
 | DASH-07 | Dashboard | `DashboardTotalsTests.test_monthly_and_yearly_expenses_are_grouped` | Expenses are grouped by month and year | Logged in as student; expenses in Jan 2026 (10.00 + 15.00), Feb 2026 (20.00), Dec 2025 (5.00) | – | GET the dashboard | Jan 25.00, Feb 20.00; year 2026 = 45.00, year 2025 = 5.00 | Matches expected | Pass |
+| DASH-08 | Dashboard | `DashboardTotalsTests.test_dashboard_formats_amounts_to_two_decimal_places` | Show dashboard amounts with two decimal places | Logged in as student; no income; expenses 10.10 and 20.20 | – | GET the dashboard | Income `0.00`, expenses `30.30`, balance `-30.30`; no `30.300` text | Matches expected | Pass |
 
 ## 7. Data isolation (`test_isolation.py`)
 
@@ -164,7 +173,7 @@ These tests check the form classes directly, so no login is needed.
 
 ## 10. Manual test cases
 
-These tests cover normal application functions in the browser (registration, transactions, password change, etc.) and the responsive layout on desktop, tablet and phone. Layout and the mobile menu cannot be checked by the Django tests. All 13 manual tests are recorded as passed.
+These tests cover normal application functions in the browser and responsive layouts. Layout and the mobile menu cannot be checked by the Django tests. Thirteen manual tests are recorded as passed; the two new interaction tests have not been run.
 
 The responsive checks used the browser developer tools (device toolbar).
 
@@ -183,12 +192,14 @@ The responsive checks used the browser developer tools (device toolbar).
 | MAN-11 | Change password | Change the password in the UI | Logged in as student | Current password and new password entered twice | Enter the current password and the new password twice, submit the form, log out, then log in with the new password | Success page shown; new password works | Passed | Pass |
 | MAN-12 | Screencast | Check the screencast deliverable | Screencast recorded | – | Watch the whole video | Length 1–2 minutes; desktop and mobile views shown; subtitles visible | Passed — approximately 1 minute 49 seconds; desktop and mobile views shown; subtitles visible | Pass |
 | MAN-13 | Tablet layout | Pages are usable on a tablet screen | Logged in; device toolbar at 768 px width | – | Open Dashboard, Transactions and Categories; check the navigation drawer | Dashboard, Transactions, Categories and the drawer are checked; drawer sections are vertical, scrolling works, and Logout is accessible | Passed — 768 px viewport; Dashboard, Transactions, Categories and navigation drawer checked; sections are vertical, scrolling works, and Logout is accessible | Pass |
+| MAN-14 | Delete transaction | Check cancel, confirmed deletion, and error handling | Logged in; at least two transactions | Existing transactions | Cancel a delete; confirm another; check row numbering; test deleting the last row and a failed request; try a rapid second click | Cancel keeps the row; confirmation removes it and renumbers rows; deleting the last row shows the empty state; failures show an error; rapid clicks send one request | Not Run | Not Run |
+| MAN-15 | Quick category add | Add a category from a transaction form | Logged in; transaction form has a category field | A new category name; duplicate and empty names | On add and edit forms, add a category with the button and Enter; check selection and existing field values; try duplicate and empty names | New category appears selected without clearing other fields; duplicate and empty names show errors | Not Run | Not Run |
 
 ## 11. Summary
 
 | Type | Total | Pass | Fail | Not Run |
 |---|---|---|---|---|
-| Automated | 87 | 87 | 0 | 0 |
-| Manual | 13 | 13 | 0 | 0 |
+| Automated | 96 | 96 | 0 | 0 |
+| Manual | 15 | 13 | 0 | 2 |
 
-The automated numbers come from the run described in section 1 (`python manage.py test`, 2026-12-23). Rows per section: 17 + 4 + 7 + 20 + 7 + 8 + 18 + 6 = 87. Some tests check several inputs inside one test method (AUTH-06, FORM-06, PAGE-01); this is stated in the Test data column.
+The automated numbers come from the run described in section 1 (`python manage.py test`, 2026-12-24). Rows per section: 19 + 4 + 10 + 23 + 8 + 8 + 18 + 6 = 96. Some tests check several inputs inside one test method (AUTH-06, FORM-06, PAGE-01); this is stated in the Test data column.
