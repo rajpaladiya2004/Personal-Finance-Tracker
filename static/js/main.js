@@ -1,4 +1,38 @@
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type="password"]').forEach((input) => {
+        const inputLabel = input.labels && input.labels.length
+            ? input.labels[0].textContent.replace(/:\s*$/, '').trim().toLowerCase()
+            : 'password';
+        const wrapper = document.createElement('span');
+        const visibilityButton = document.createElement('button');
+
+        wrapper.className = 'password-input-wrap';
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        visibilityButton.type = 'button';
+        visibilityButton.className = 'password-visibility-toggle';
+        visibilityButton.setAttribute('aria-label', 'Show ' + inputLabel);
+        visibilityButton.setAttribute('aria-pressed', 'false');
+        visibilityButton.setAttribute('aria-controls', input.id);
+        visibilityButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path>' +
+            '<circle cx="12" cy="12" r="3"></circle>' +
+            '<path class="password-toggle-slash" d="m3 3 18 18"></path>' +
+            '</svg>';
+        wrapper.appendChild(visibilityButton);
+
+        visibilityButton.addEventListener('click', () => {
+            const isVisible = input.type === 'password';
+            input.type = isVisible ? 'text' : 'password';
+            visibilityButton.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
+            visibilityButton.setAttribute(
+                'aria-label',
+                (isVisible ? 'Hide ' : 'Show ') + inputLabel,
+            );
+        });
+    });
+
     const body = document.body;
     const toggleButton = document.querySelector('.nav-toggle');
     const closeButton = document.querySelector('[data-mobile-nav-close]');
