@@ -173,7 +173,7 @@ These tests check the form classes directly, so no login is needed.
 
 ## 10. Manual test cases
 
-These tests cover normal application functions in the browser and responsive layouts. Layout and the mobile menu cannot be checked by the Django tests. Thirteen manual tests are recorded as passed; the two new interaction tests have not been run.
+These tests cover normal application functions in the browser and responsive layouts. Layout and the mobile menu cannot be checked by the Django tests. Fourteen manual tests are recorded as passed; one has not been run.
 
 The responsive checks used the browser developer tools (device toolbar).
 
@@ -190,16 +190,16 @@ The responsive checks used the browser developer tools (device toolbar).
 | MAN-09 | Logout | Logout works in both layouts | Logged in as student | – | Click logout on desktop; log in again and use logout in the mobile menu | Login page is shown both times | Passed | Pass |
 | MAN-10 | Delete account | Delete the account in the UI | Logged in with a disposable test account | – | Open Delete account and confirm | Account removed; Login page shown | Passed | Pass |
 | MAN-11 | Change password | Change the password in the UI | Logged in as student | Current password and new password entered twice | Enter the current password and the new password twice, submit the form, log out, then log in with the new password | Success page shown; new password works | Passed | Pass |
-| MAN-12 | Screencast | Check the screencast deliverable | Screencast recorded | – | Watch the whole video | Length 1–2 minutes; desktop and mobile views shown; subtitles visible | Passed — approximately 1 minute 49 seconds; desktop and mobile views shown; subtitles visible | Pass |
+| MAN-12 | Screencast | Check the screencast deliverable | Screencast recorded | – | Watch the whole video | Length 1–2 minutes; desktop and mobile views shown; subtitles visible | Not Run | Not Run |
 | MAN-13 | Tablet layout | Pages are usable on a tablet screen | Logged in; device toolbar at 768 px width | – | Open Dashboard, Transactions and Categories; check the navigation drawer | Dashboard, Transactions, Categories and the drawer are checked; drawer sections are vertical, scrolling works, and Logout is accessible | Passed — 768 px viewport; Dashboard, Transactions, Categories and navigation drawer checked; sections are vertical, scrolling works, and Logout is accessible | Pass |
-| MAN-14 | Delete transaction | Check cancel, confirmed deletion, and error handling | Logged in; at least two transactions | Existing transactions | Cancel a delete; confirm another; check row numbering; test deleting the last row and a failed request; try a rapid second click | Cancel keeps the row; confirmation removes it and renumbers rows; deleting the last row shows the empty state; failures show an error; rapid clicks send one request | Not Run | Not Run |
-| MAN-15 | Quick category add | Add a category from a transaction form | Logged in; transaction form has a category field | A new category name; duplicate and empty names | On add and edit forms, add a category with the button and Enter; check selection and existing field values; try duplicate and empty names | New category appears selected without clearing other fields; duplicate and empty names show errors | Not Run | Not Run |
+| MAN-14 | Delete transaction | Check cancel, confirmed deletion, and error handling | Logged in; at least two transactions | Existing transactions | Cancel a delete; confirm another; check row numbering; test deleting the last row and a failed request; try a rapid second click | Cancel keeps the row; confirmation removes it and renumbers rows; deleting the last row shows the empty state; failures show an error; rapid clicks send one request | Passed: cancel kept the row; confirm removed it; last row showed the empty message; server off showed an error; one delete sent one POST request | Pass |
+| MAN-15 | Quick category add | Add a category from a transaction form | Logged in; transaction form has a category field | A new category name; duplicate and empty names | On add and edit forms, add a category with the button and Enter; check selection and existing field values; try duplicate and empty names | New category appears selected without clearing other fields; duplicate and empty names show errors | Passed: on the edit form, button and Enter added and selected a new category, and duplicate and empty names showed errors; on the add form, a new category was added and selected | Pass |
 
 ## 11. Summary
 
 | Type | Total | Pass | Fail | Not Run |
 |---|---|---|---|---|
 | Automated | 96 | 96 | 0 | 0 |
-| Manual | 15 | 13 | 0 | 2 |
+| Manual | 15 | 14 | 0 | 1 |
 
 The automated numbers come from the run described in section 1 (`python manage.py test`, 2026-12-24). Rows per section: 19 + 4 + 10 + 23 + 8 + 8 + 18 + 6 = 96. Some tests check several inputs inside one test method (AUTH-06, FORM-06, PAGE-01); this is stated in the Test data column.
